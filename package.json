@@ -1,6 +1,6 @@
 {
   "name": "dsh-completion-notifier",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "完工通知：不在当前界面的会话 agent 完工后，在会话顶栏铃铛给出未读红点与会话列表，点击跳转。支持其它插件注册通知来源。",
   "private": true,
   "type": "module",

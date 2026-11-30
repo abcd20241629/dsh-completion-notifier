@@ -42,10 +42,19 @@ dev_uninject_plugin match="completion-notifier"              # 卸干净
 
 | 文件 | 作用 |
 | --- | --- |
-| `index.js` | host 半边，空实现（本插件全部逻辑在浏览器侧） |
-| `client.js` | 全部功能：状态机、事件订阅、铃铛与浮层 |
+| `lib/index.js` | host 半边，空实现（本插件全部逻辑在浏览器侧） |
+| `lib/client.js` | 全部功能：状态机、事件订阅、铃铛与浮层 |
+| `index.js` | 根级薄转发（`export * from './lib/index.js'`），装载器固化的 entry 路径指向这里 |
+| `lib/locale/zh.json` `lib/locale/en.json` | 插件市场里的标题与描述 |
 | `cordis.patch.yml` | bundle patch，entry id 为 `completion-notifier` |
-| `locale/zh.json` `locale/en.json` | 插件市场里的标题与描述 |
+| `tests/smoke.mjs` | 假 ctx + 假 DOM 的冒烟测试，纯 Node 跑，不需要浏览器 |
+
+### 一个必须知道的坑：`exports["./client"]` 必须精确指向真实存在的文件
+
+client bundle 的磁盘路径由 `join(dirname(pkg.json), exports["./client"])` 算出，**不做存在性回退、失败直接抛 `MissingClientBundleError`**。所以：
+
+- `"./client": "./client.js"` 就必须真的有**根级** `client.js`，写成 `./lib/client.js` 就一定指到 `lib/` 下——两者不能混。
+- 一旦某次解析失败，`client-modules` 会把 `clientPath: null` 这个结果**缓存进 pkgMeta**，之后即使文件补上了也不会自愈；表现为「`typeof window.__dshCompletionNotifier === 'object'` 但页面上什么都没有」。此时要清缓存重算（重装 / 注入器重载 / 重启宿主），或者按 `client-modules` 的 `table/sources/pkgMeta` 删掉该包的三处缓存再 `flush()`。
 
 ---
 
@@ -223,6 +232,8 @@ window.__dshCompletionNotifier.register({
 - 出错 / 中断 / 正常完工目前统一一条通知，只有文案没有区分图标。
 - 悬浮面板是自绘的 `position: fixed` 浮层（第三方插件不允许 require primitives），定位、外部点击、Resize 重算都在 `client.js` 里；嵌入到非常规容器（比如被缩放的 iframe）时优先怀疑这里。
 - 换 `cordis.patch.yml` 里的 entry id 会让已保存的插件配置找不到命名空间，升级时保持不变。
+- **铃铛长在 `conversation.session.header.actions` 里，而那个容器必须由 `conversation.session.header` 的占用者渲染出来**。官方 header 会渲染它；但 `ds-bot` 插件用 `BOT_PRIORITY = -100` 把 `conversation.session.header` 这个 **single** slot 整个顶替成自己的 `.bt-head` 药丸，并且**只读不渲染** `actions` 的子条目 —— 在 ds-bot 的「bot 皮肤」下，铃铛（以及创造模式、切换卡、子智能体）全都会被吞掉。切到「经典 agent 皮肤」（`localStorage['ds-bot:surface'] = 'agent'`）就恢复正常。若将来要在 bot 皮肤下也可见，可另注册一份到 `shell.overlay`（list / root 作用域，必定被 shell 渲染）并自行浮动定位。
+- `client-modules` 偶尔会在 `loader.entries()` 里给同一个包留下两条同名 entry（一条来自 bundle 装配、一条来自注入器 `loader.create`），当前不会导致两个铃铛同时出现，但排查装配问题时要知道会看到重复行。
 
 ---
 
