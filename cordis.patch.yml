@@ -1,0 +1,9 @@
+# dsh-completion-notifier — bundle patch layer
+#
+# 在会话顶栏「切换卡」右侧挂一枚完工通知铃铛。
+#
+# 注意：这里的 id 同时是 loader entry id。改成别的名字会让已保存的插件配置
+# 找不到对应命名空间（表现为设置项静默丢失），升级版本时请保持不变。
+- insert:
+    - id: completion-notifier
+      name: 'dsh-completion-notifier'

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Completion Notifier",
+    "description": "A bell in the conversation header lights up when an agent finishes in a session you are not looking at. Open it to see the session name, summary and time; click to jump there. Other plugins can push notifications here too."
+  }
+}

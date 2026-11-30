@@ -1,0 +1,34 @@
+{
+  "name": "dsh-completion-notifier",
+  "version": "0.1.0",
+  "description": "完工通知：不在当前界面的会话 agent 完工后，在会话顶栏铃铛给出未读红点与会话列表，点击跳转。支持其它插件注册通知来源。",
+  "private": true,
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./lib/locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "scripts": {
+    "check": "node --check lib/client.js && node --check lib/index.js"
+  }
+}
